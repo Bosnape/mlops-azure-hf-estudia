@@ -1,3 +1,3 @@
 output "client_id" {
-  value = azuread_application.github.client_id
+  value = azurerm_user_assigned_identity.github.client_id
 }

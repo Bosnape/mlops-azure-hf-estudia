@@ -59,9 +59,11 @@ data "azurerm_client_config" "current" {}
 module "github" {
   source = "../modules/6_github"
 
-  github_owner      = var.github_owner
-  github_repo       = var.github_repo
-  app_name          = "gh-mlops-${var.github_owner}"
-  resource_group_id = module.base.resource_group_id
-  depends_on        = [module.ml_workspace]
+  github_owner        = var.github_owner
+  github_repo         = var.github_repo
+  app_name            = "gh-mlops-${var.github_owner}"
+  resource_group_id   = module.base.resource_group_id
+  resource_group_name = module.base.resource_group_name
+  location            = var.location
+  depends_on          = [module.ml_workspace]
 }
