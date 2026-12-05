@@ -11,10 +11,18 @@ MODEL_NAME="${MODEL_NAME:-sentimiento-local}"
 CANDIDATE_VERSION="${CANDIDATE_VERSION:-2}"
 BASELINE_VERSION="${BASELINE_VERSION:-1}"
 
+# Azure ML rejects a job that uses the same model asset in two inputs
+# ("The request is invalid"), so a version compared against itself runs alone.
+if [[ "$CANDIDATE_VERSION" == "$BASELINE_VERSION" ]]; then
+  job_args=(--file jobs/evaluar-solo.yml)
+else
+  job_args=(--file jobs/evaluar.yml
+    --set inputs.baseline.path="azureml:$MODEL_NAME:$BASELINE_VERSION")
+fi
+
 job_name="$(
-  az ml job create --file jobs/evaluar.yml \
+  az ml job create "${job_args[@]}" \
     --set inputs.candidate.path="azureml:$MODEL_NAME:$CANDIDATE_VERSION" \
-    --set inputs.baseline.path="azureml:$MODEL_NAME:$BASELINE_VERSION" \
     --resource-group "$RESOURCE_GROUP" \
     --workspace-name "$WORKSPACE" \
     --query name \
@@ -55,7 +63,7 @@ out_dir="$root/job-output/$job_name"
 if az ml job download --name "$job_name" --output-name results \
   --download-path "$out_dir" \
   --resource-group "$RESOURCE_GROUP" --workspace-name "$WORKSPACE" >/dev/null 2>&1; then
-  gate_file="$(find "$out_dir" -name gate.json | head -1)"
+  gate_file="$(find "$out_dir" -name gate.json 2>/dev/null | head -1 || true)"
   [[ -n "$gate_file" ]] && { echo "gate.json:"; cat "$gate_file"; echo; }
 else
   echo "Could not download the job outputs; check them in Azure ML studio." >&2
