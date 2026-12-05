@@ -5,3 +5,6 @@ storage_prefix  = "storage"
 security_prefix = "security"
 github_owner    = "TU_USUARIO"
 github_repo     = "mlops-azure-hf"
+# Only if azure/login reports a subject like "repo:owner@123/repo@456:...":
+# github_owner_id = "123"
+# github_repo_id  = "456"

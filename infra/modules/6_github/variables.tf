@@ -14,3 +14,15 @@ variable "role_name" {
   type    = string
   default = "Contributor"
 }
+
+variable "github_owner_id" {
+  type        = string
+  default     = null
+  description = "Numeric GitHub owner ID, for immutable OIDC subject claims."
+}
+
+variable "github_repo_id" {
+  type        = string
+  default     = null
+  description = "Numeric GitHub repository ID, for immutable OIDC subject claims."
+}

@@ -15,6 +15,16 @@ terraform {
   }
 }
 
+# Repositories that use GitHub's immutable subject claims send
+# "repo:owner@owner_id/repo@repo_id:ref:..." instead of "repo:owner/repo:ref:...".
+# Set both IDs to match that format; leave them null for the classic one.
+locals {
+  repo_part = (var.github_owner_id != null && var.github_repo_id != null
+    ? "${var.github_owner}@${var.github_owner_id}/${var.github_repo}@${var.github_repo_id}"
+  : "${var.github_owner}/${var.github_repo}")
+  subject = "repo:${local.repo_part}:ref:refs/heads/${var.branch}"
+}
+
 resource "azurerm_user_assigned_identity" "github" {
   name                = "id-${var.app_name}"
   location            = var.location
@@ -25,7 +35,7 @@ resource "azurerm_federated_identity_credential" "branch" {
   name                      = "github-${var.branch}"
   user_assigned_identity_id = azurerm_user_assigned_identity.github.id
   issuer                    = "https://token.actions.githubusercontent.com"
-  subject                   = "repo:${var.github_owner}/${var.github_repo}:ref:refs/heads/${var.branch}"
+  subject                   = local.subject
   audience                  = ["api://AzureADTokenExchange"]
 }
 
