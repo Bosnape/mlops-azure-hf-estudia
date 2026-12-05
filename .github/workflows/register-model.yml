@@ -1,0 +1,51 @@
+name: register-model
+
+on:
+  workflow_dispatch:
+    inputs:
+      repo_id:
+        description: Hugging Face repository ID
+        required: true
+      revision:
+        description: Immutable Hugging Face commit SHA
+        required: true
+      model_name:
+        description: Azure ML model name
+        required: true
+      model_version:
+        description: Azure ML model version
+        required: true
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AZURE_RESOURCE_GROUP: rg-mlops-taller
+  AZURE_ML_WORKSPACE: mlw-mlops-taller
+
+jobs:
+  register:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install azure-ai-ml azure-identity huggingface-hub
+      - name: Download and register model
+        run: >-
+          python scripts/register_model.py
+          --subscription-id "${{ secrets.AZURE_SUBSCRIPTION_ID }}"
+          --resource-group "$AZURE_RESOURCE_GROUP"
+          --workspace "$AZURE_ML_WORKSPACE"
+          --repo-id "${{ inputs.repo_id }}"
+          --revision "${{ inputs.revision }}"
+          --model-name "${{ inputs.model_name }}"
+          --model-version "${{ inputs.model_version }}"
+          --local-dir "models/${{ inputs.model_version }}"

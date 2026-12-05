@@ -1,0 +1,7 @@
+location        = "eastus"
+project         = "mlops-taller"
+alert_email     = "you@example.com"
+storage_prefix  = "storage"
+security_prefix = "security"
+github_owner    = "TU_USUARIO"
+github_repo     = "mlops-azure-hf"

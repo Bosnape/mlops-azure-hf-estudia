@@ -1,0 +1,22 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+type: command
+display_name: sentiment-model-evaluation
+code: ..
+command: >-
+  python evals/eval.py
+  --model ${{inputs.candidate}}
+  --baseline-model ${{inputs.baseline}}
+  --data data/eval/eval.csv
+  --output-dir ${{outputs.results}}
+environment: azureml:sentiment-eval:3
+compute: azureml:cpu-taller
+inputs:
+  candidate:
+    type: custom_model
+    path: azureml:sentimiento-local:2
+  baseline:
+    type: custom_model
+    path: azureml:sentimiento-local:1
+outputs:
+  results:
+    type: uri_folder

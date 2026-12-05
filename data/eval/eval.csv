@@ -1,0 +1,8 @@
+text,label,subgroup
+"La explicación fue clara y útil.",positive,estandar
+"No entendí nada de la sesión.",negative,estandar
+"La clase estuvo bien.",neutral,corto
+"EXCELENTE EXPLICACIÓN",positive,mayusculas
+"Claro, porque perder dos horas fue fantástico.",negative,ironia
+"La actividad estuvo chévere.",positive,jerga
+"The class estuvo normal.",neutral,mixto

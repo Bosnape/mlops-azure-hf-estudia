@@ -1,0 +1,6 @@
+$schema: https://azuremlschemas.azureedge.net/latest/data.schema.json
+name: comentarios-eval
+version: 1
+description: Visible evaluation comments, labels, and labeling guide.
+type: uri_folder
+path: eval

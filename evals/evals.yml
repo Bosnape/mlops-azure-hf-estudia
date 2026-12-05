@@ -1,0 +1,18 @@
+thresholds:
+  f1_macro_min: 0.70
+  recall_per_class_min: 0.50
+  max_subgroup_regression: 0.05
+  latency_p95_ms_max: 300
+
+labels:
+  - negative
+  - neutral
+  - positive
+
+subgroups:
+  - estandar
+  - corto
+  - mayusculas
+  - ironia
+  - jerga
+  - mixto
