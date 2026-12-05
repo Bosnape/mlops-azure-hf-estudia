@@ -29,7 +29,12 @@ jobs:
       CANDIDATE_VERSION: ${{ inputs.candidate_version }}
       BASELINE_VERSION: ${{ inputs.baseline_version }}
     steps:
-      - uses: actions/checkout@v4
+      # actions/checkout initializes a SHA-1 repository and cannot fetch this
+      # SHA-256 repository, so clone it with git, which detects the format.
+      - name: Checkout
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh repo clone "$GITHUB_REPOSITORY" . -- --depth 1 --branch "$GITHUB_REF_NAME"
       - uses: azure/login@v2
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
