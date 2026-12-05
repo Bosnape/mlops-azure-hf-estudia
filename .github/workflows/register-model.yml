@@ -21,12 +21,17 @@ permissions:
   contents: read
 
 env:
-  AZURE_RESOURCE_GROUP: rg-mlops-taller
-  AZURE_ML_WORKSPACE: mlw-mlops-taller
+  RESOURCE_GROUP: rg-mlops-taller
+  WORKSPACE: mlw-mlops-taller
 
 jobs:
   register:
     runs-on: ubuntu-latest
+    env:
+      REPO_ID: ${{ inputs.repo_id }}
+      REVISION: ${{ inputs.revision }}
+      MODEL_NAME: ${{ inputs.model_name }}
+      MODEL_VERSION: ${{ inputs.model_version }}
     steps:
       - uses: actions/checkout@v4
       - uses: azure/login@v2
@@ -37,15 +42,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install azure-ai-ml azure-identity huggingface-hub
+      - name: Install Azure ML CLI
+        run: az extension add --name ml --upgrade
       - name: Download and register model
-        run: >-
-          python scripts/register_model.py
-          --subscription-id "${{ secrets.AZURE_SUBSCRIPTION_ID }}"
-          --resource-group "$AZURE_RESOURCE_GROUP"
-          --workspace "$AZURE_ML_WORKSPACE"
-          --repo-id "${{ inputs.repo_id }}"
-          --revision "${{ inputs.revision }}"
-          --model-name "${{ inputs.model_name }}"
-          --model-version "${{ inputs.model_version }}"
-          --local-dir "models/${{ inputs.model_version }}"
+        run: bash scripts/1_publish_model.sh
+      - name: Check registered model
+        run: bash scripts/2_check_modelo.sh

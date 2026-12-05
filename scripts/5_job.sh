@@ -1,23 +1,38 @@
 #!/usr/bin/env bash
+# Submits the evaluation job and waits for it. Exits non-zero if the gate fails.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 
+RESOURCE_GROUP="${RESOURCE_GROUP:-rg-mlops-taller}"
+WORKSPACE="${WORKSPACE:-mlw-mlops-taller}"
+MODEL_NAME="${MODEL_NAME:-sentimiento-local}"
+CANDIDATE_VERSION="${CANDIDATE_VERSION:-2}"
+BASELINE_VERSION="${BASELINE_VERSION:-1}"
+
 job_name="$(
   az ml job create --file jobs/evaluar.yml \
-    --set inputs.candidate.path=azureml:sentimiento-local:2 \
-    --set inputs.baseline.path=azureml:sentimiento-local:1 \
-    --resource-group rg-mlops-taller \
-    --workspace-name mlw-mlops-taller \
+    --set inputs.candidate.path="azureml:$MODEL_NAME:$CANDIDATE_VERSION" \
+    --set inputs.baseline.path="azureml:$MODEL_NAME:$BASELINE_VERSION" \
+    --resource-group "$RESOURCE_GROUP" \
+    --workspace-name "$WORKSPACE" \
     --query name \
     --output tsv
 )"
 
 az ml job show --name "$job_name" \
-  --resource-group rg-mlops-taller \
-  --workspace-name mlw-mlops-taller \
-  --query "{name:name,status:status,display_name:display_name}" \
+  --resource-group "$RESOURCE_GROUP" \
+  --workspace-name "$WORKSPACE" \
+  --query "{name:name,status:status,studio:services.Studio.endpoint}" \
   --output json
 
-echo "https://ml.azure.com/runs/${job_name}?wsid=/subscriptions/be8d19ff-a54a-4aba-b213-bfa4042e406f/resourcegroups/rg-mlops-taller/workspaces/mlw-mlops-taller"
+az ml job stream --name "$job_name" \
+  --resource-group "$RESOURCE_GROUP" \
+  --workspace-name "$WORKSPACE"
+
+status="$(az ml job show --name "$job_name" \
+  --resource-group "$RESOURCE_GROUP" --workspace-name "$WORKSPACE" \
+  --query status -o tsv)"
+echo "Job $job_name finished with status $status"
+[[ "$status" == "Completed" ]]
